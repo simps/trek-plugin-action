@@ -1,0 +1,64 @@
+name: TREK Plugin
+author: Simps
+description: Validate, pack, sign and publish TREK plugins with the official trek-plugin CLI
+branding:
+  icon: package
+  color: blue
+
+inputs:
+  command:
+    description: 'setup, validate, pack, sign, preflight, submit or publish'
+    default: validate
+  sdk-version:
+    description: Exact trek-plugin-sdk version to install
+    default: '1.10.3'
+  directory:
+    description: Plugin root or prepared staging directory inside the checkout
+    default: '.'
+  artifact:
+    description: ZIP path relative to the plugin directory. Publish always uses plugin.zip.
+    default: plugin.zip
+  repo:
+    description: Plugin repository in owner/name format (defaults to github.repository)
+  tag:
+    description: Release tag (defaults to v followed by the manifest version)
+  registry:
+    description: TREK registry repository in owner/name format
+    default: liketrek/TREK-Plugins
+  signing-key:
+    description: Existing Ed25519 private key in PEM format, supplied from Actions secrets
+  require-signing:
+    description: Fail before publishing or submitting if signing-key is missing
+    default: 'false'
+  token:
+    description: GitHub user token for release and registry operations
+  notes:
+    description: Optional GitHub Release notes for publish
+
+outputs:
+  sdk-version:
+    description: Installed trek-plugin-sdk version
+  plugin-id:
+    description: Plugin ID from trek-plugin.json
+  version:
+    description: Plugin version from trek-plugin.json
+  tag:
+    description: Resolved release tag
+  artifact:
+    description: Absolute path of the plugin ZIP
+  sha256:
+    description: SHA-256 of the ZIP
+  size:
+    description: Size of the ZIP in bytes
+  signature:
+    description: Base64 signature returned by sign
+  public-key:
+    description: Base64 author public key returned by sign
+  release-url:
+    description: URL of the GitHub Release
+  pr-url:
+    description: URL of the new or existing registry pull request, when available
+
+runs:
+  using: node24
+  main: index.mjs

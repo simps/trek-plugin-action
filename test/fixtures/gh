@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+# Offline GitHub CLI for the integration test. All Git transports are restricted to files.
+set -eu
+case "$1 $2" in
+  'auth token') echo offline ;;
+  'api user') echo tester ;;
+  'api --paginate') if test -f "$FAKE/asset.zip"; then echo v2.1.0; fi ;;
+  'api repos/example/catalog/contents/registry/plugins/city-notes.json')
+    cat "$FAKE/catalog/registry/plugins/city-notes.json" ;;
+  'release view') test -f "$FAKE/asset.zip" ;;
+  'release create')
+    test "$3" = v2.1.0
+    test ! -f "$FAKE/asset.zip"
+    cp "$4" "$FAKE/asset.zip" ;;
+  'release download')
+    test "$3" = v2.1.0
+    cp "$FAKE/asset.zip" "$9/plugin.zip" ;;
+  'repo sync'|'repo fork') test "$3" != 'liketrek/TREK-Plugins' ;;
+  'repo clone') git clone -q "$FAKE/catalog.git" "$4" ;;
+  'pr list')
+    if test -f "$FAKE/PR"; then echo "OPEN $(cat "$FAKE/PR")"; fi ;;
+  'pr create')
+    test "$4" = example/catalog
+    test ! -f "$FAKE/PR"
+    echo https://example.invalid/catalog/pull/1 | tee "$FAKE/PR" ;;
+  *) echo "Unexpected gh command $1 $2" >&2; exit 1 ;;
+esac
